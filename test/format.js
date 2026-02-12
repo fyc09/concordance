@@ -104,6 +104,26 @@ test('escapes backticks in multi-line strings with the default theme', t => {
   t.snapshot(_format('`\n'), 'should be escaped')
 })
 
+test('escapes invisible and ambiguous characters in one-line strings', t => {
+  t.is(_format('a\tb'), "'a\\tb'")
+  t.is(_format('a\u00A0b'), "'a\\u00A0b'")
+  t.is(_format('a\u200Db'), "'a\\u200Db'")
+  t.is(_format('a\u001Bb'), "'a\\u001Bb'")
+  t.is(_format('a\u0301b'), "'a\\u0301b'")
+})
+
+test('escapes ambiguous string keys and linebreaks in keys', t => {
+  t.is(_format({ 'a\u00A0b': 1 }), '{\n  \'a\\u00A0b\': 1,\n}')
+  t.is(_format({ 'x\ny': 1 }), '{\n  \'x\\ny\': 1,\n}')
+})
+
+test('keeps multiline control pictures while escaping ambiguous characters', t => {
+  const formatted = _format('line\u00A0one\nline\u200Dtwo')
+  t.true(formatted.includes('\\u00A0'))
+  t.true(formatted.includes('\\u200D'))
+  t.true(formatted.includes('\u240A'))
+})
+
 test('formats a simple object', t => {
   const obj = { foo: 'bar', baz: 'qux' }
   const actual = format(obj)
